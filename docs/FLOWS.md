@@ -17,6 +17,7 @@ flowchart TD
   X -->|chevron| V["EntryView"]
 ```
 
+- **Find by name:** the search box at the top of `BodyPicker` skips the figure. It matches part of the name, ignores case, lists names that start with the text first, and includes your own exercises. Tapping a result adds it to the workout, the same as in `ExerciseList`.
 - **Screens:** `screens/StartWorkout.tsx` has `BodyPicker`, `RegionScreen` and `ExerciseList`. The figure is `components/BodyMap.tsx`.
 - **Filters:** the equipment and kind filters are remembered per region and muscle in a module-level `Map`, so going into an exercise and back keeps them.
 - **Order:** the list puts exercises where this muscle is primary first, then the most recently logged, then by name.

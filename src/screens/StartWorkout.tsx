@@ -12,9 +12,22 @@ import { fmtSet } from './EntryView'
 const inRegion = (e: Entry, region: string) => e.regions.includes(region)
 const worksMuscle = (e: Entry, m: string) => e.muscles.some((x) => x.name === m && x.role !== 'stabiliser')
 
+// Name match, case-insensitive and partial. Names that start with the text come first.
+export function searchByName(entries: Entry[], q: string) {
+  const needle = q.trim().toLowerCase()
+  if (!needle) return []
+  return entries
+    .map((e) => ({ e, at: e.name.toLowerCase().indexOf(needle) }))
+    .filter((x) => x.at >= 0)
+    .sort((a, b) => Number(a.at !== 0) - Number(b.at !== 0) || a.e.name.localeCompare(b.e.name))
+    .map((x) => x.e)
+}
+
 export function BodyPicker() {
-  const { entries, active, go } = useStore()
+  const { entries, active, go, history, addToSession } = useStore()
   const [side, setSide] = useState<Side>('front')
+  const [q, setQ] = useState('')
+  const found = useMemo(() => searchByName(entries, q), [entries, q])
   const count = (r: string) => entries.filter((e) => inRegion(e, r)).length
   const pick = (muscle: string) => go({ name: 'exercises', region: regionsOfMuscle(muscle)[0] ?? 'Full body', muscle })
 
@@ -22,27 +35,75 @@ export function BodyPicker() {
     <div className="screen">
       <TopBar title={active ? 'Add to workout' : 'Start workout'} />
       <h1>What are you training?</h1>
-      <div className="segmented" role="tablist" aria-label="Side">
-        <button type="button" role="tab" aria-selected={side === 'front'} onClick={() => setSide('front')}>
-          Front
-        </button>
-        <button type="button" role="tab" aria-selected={side === 'back'} onClick={() => setSide('back')}>
-          Back
-        </button>
-      </div>
-      <div className="bodymap-wrap">
-        <BodyMap side={side} onPick={pick} />
-      </div>
-      <p className="muted small center">Tap a muscle to see its exercises.</p>
-      <h2>Or browse by body part</h2>
-      <div className="region-grid">
-        {REGIONS.map((r) => (
-          <button key={r.name} type="button" className="region-btn" onClick={() => go({ name: 'region', region: r.name })}>
-            <span>{r.name === 'Full body' ? 'Full body / HIIT' : r.name}</span>
-            <span className="muted small">{count(r.name)}</span>
+      <div className="search">
+        <Icon name="search" />
+        <input id="start-search" placeholder="Find an exercise by name" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find an exercise by name" />
+        {q && (
+          <button type="button" className="icon-btn" aria-label="Clear search" onClick={() => setQ('')}>
+            <Icon name="close" size={18} />
           </button>
-        ))}
+        )}
       </div>
+      {q.trim() ? (
+        found.length ? (
+          <ul className="list">
+            {found.map((e) => {
+              const last = history(e.id)[0]
+              return (
+                <li key={e.id} className="pick-row">
+                  <button type="button" className="list-row" onClick={() => addToSession(e)} aria-label={`${active ? 'Add' : 'Start with'} ${e.name}`}>
+                    <Thumb entry={e} />
+                    <span className="list-main">
+                      <span className="list-name">
+                        {e.name} <BookmarkMark entry={e} />
+                      </span>
+                      <span className="list-sub">{e.equipment.join(', ') || 'Bodyweight'}</span>
+                      <span className="list-meta">{last ? `${ago(last.session.startedAt)} · ${last.item.sets.map((s) => fmtSet(s, e)).join(', ')}` : 'Not logged yet'}</span>
+                    </span>
+                  </button>
+                  <button type="button" className="icon-btn" aria-label={`Details for ${e.name}`} onClick={() => go({ name: 'entry', id: e.id })}>
+                    <Icon name="next" size={18} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <Empty
+            title="No exercise with that name"
+            body="Check the spelling, or add it as your own exercise."
+            action={
+              <button type="button" className="btn primary" onClick={() => go({ name: 'edit', returnBack: true })}>
+                Create exercise
+              </button>
+            }
+          />
+        )
+      ) : (
+        <>
+        <div className="segmented" role="tablist" aria-label="Side">
+          <button type="button" role="tab" aria-selected={side === 'front'} onClick={() => setSide('front')}>
+            Front
+          </button>
+          <button type="button" role="tab" aria-selected={side === 'back'} onClick={() => setSide('back')}>
+            Back
+          </button>
+        </div>
+        <div className="bodymap-wrap">
+          <BodyMap side={side} onPick={pick} />
+        </div>
+        <p className="muted small center">Tap a muscle to see its exercises.</p>
+        <h2>Or browse by body part</h2>
+        <div className="region-grid">
+          {REGIONS.map((r) => (
+            <button key={r.name} type="button" className="region-btn" onClick={() => go({ name: 'region', region: r.name })}>
+              <span>{r.name === 'Full body' ? 'Full body / HIIT' : r.name}</span>
+              <span className="muted small">{count(r.name)}</span>
+            </button>
+          ))}
+        </div>
+        </>
+      )}
     </div>
   )
 }

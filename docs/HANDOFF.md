@@ -25,6 +25,7 @@ Later it will add meal plans and macros, and Garmin data. It's a senior develope
 | Offline-first PWA: one HTML file, service worker, IndexedDB | Gym has poor signal; nothing should need loading mid-set |
 | Home screen is blank, no preset plans | Gaurav trains by feel; he picks what to do each day |
 | Start workout: body map, then muscle, then exercises with equipment filter chips | His requested flow; both sides of a muscle are one target; back view for back muscles and hamstrings |
+| Start workout also has a search box to find an exercise by name | Quicker than the figure when you already know the exercise; Library and the pickers already search by name |
 | He creates his own exercises; starter entries are editable or removable defaults | Open exercise datasets are out of date |
 | Form cards hold screenshots as-is (OneNote, video stills) with headings, notes, drawings and crop | His OneNote pages are annotated screenshots; he uses them as a refresher, not to learn |
 | Links are key-value: label (Proper form, What to focus on, ...) to URL | How he organises saved YouTube and Instagram videos |
