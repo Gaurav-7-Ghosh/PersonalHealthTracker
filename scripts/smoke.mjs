@@ -133,6 +133,20 @@ try {
     await page.getByText('Incline Smith squeeze press').waitFor()
   })
 
+  await step('start workout: find an exercise by typing its name', async () => {
+    await page.getByRole('navigation').getByRole('button', { name: 'Today' }).click()
+    await page.getByRole('button', { name: /Start workout/ }).click()
+    const box = page.getByLabel('Find an exercise by name')
+    await box.fill('SQUEEZE')
+    await page.getByRole('button', { name: 'Start with Incline Smith squeeze press' }).waitFor()
+    await box.fill('zzqx')
+    await page.getByText('No exercise with that name').waitFor()
+    await page.getByRole('button', { name: 'Clear search' }).click()
+    await page.getByRole('button', { name: /^Chest \d/ }).waitFor()
+    await box.fill('incline barb')
+    await shot('08b-search')
+  })
+
   await step('session: log sets, swap, finish', async () => {
     await page.getByRole('button', { name: 'Start with Incline barbell bench press' }).click()
     await page.getByRole('heading', { name: 'Incline barbell bench press' }).waitFor()
